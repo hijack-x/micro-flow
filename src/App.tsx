@@ -19,9 +19,9 @@ import {
 import '@xyflow/react/dist/style.css';
 import './index.css';
 
-import { EditableNode, EditableEdge } from './CustomElements';
+import { EditableNode, EditableEdge, CustomConnectionLine } from './CustomElements';
 import { encodeFlowToParam, decodeFlowFromParam } from './shareCodec';
-import { downloadFlowImage } from './exportImage'
+import { downloadFlowImage } from './exportImage';
 
 const STORAGE_KEY = 'react_flow_diagram_data_v2';
 
@@ -86,6 +86,12 @@ function FlowCanvas() {
     flowX: number;
     flowY: number;
   } | null>(null);
+
+// 1. 在 FlowCanvas 组件内新增状态，记录正在拖拽端点的连线属性
+const [reconnectingEdge, setReconnectingEdge] = useState<{
+  arrowType: string;
+  pathType: string;
+} | null>(null);
 
   // 初始化时异步检查 URL 查询参数 (?d=...)
   useEffect(() => {
@@ -158,27 +164,35 @@ function FlowCanvas() {
     }
   }, [nodes, edges]);
 
-  const onConnect = useCallback(
-    (params: Connection) =>
-      setEdges((eds) => {
-        const baseId = `e-${params.source}-${params.target}`;
-        const edgeId = eds.some((e) => e.id === baseId)
-          ? `${baseId}-${Date.now().toString(36)}`
-          : baseId;
+const onConnect = useCallback(
+  (params: Connection) =>
+    setEdges((eds) => {
+      const baseId = `e-${params.source}-${params.target}`;
+      const edgeId = eds.some((e) => e.id === baseId)
+        ? `${baseId}-${Date.now().toString(36)}`
+        : baseId;
 
-        return addEdge(
-          {
-            ...params,
-            id: edgeId,
-            type: 'editable',
-            data: { pathType: 'default' },
-            markerEnd: { type: MarkerType.ArrowClosed },
-          },
-          eds
-        );
-      }),
-    [setEdges]
-  );
+      return addEdge(
+        {
+          ...params,
+          id: edgeId,
+          type: 'editable',
+          data: { pathType: 'default', arrowType: 'arrowclosed' },
+        },
+        eds
+      );
+    }),
+  [setEdges]
+);
+
+// 2. 开始拖拽端点时：记录原连线的箭头与线型
+const onReconnectStart = useCallback((_: React.MouseEvent, edge: Edge) => {
+  const arrowType =
+    (edge.data?.arrowType as string) ||
+    (edge.markerStart && edge.markerEnd ? 'both' : edge.markerEnd ? 'arrowclosed' : 'none');
+  const pathType = (edge.data?.pathType as string) || 'default';
+  setReconnectingEdge({ arrowType, pathType });
+}, []);
 
   const onReconnect = useCallback(
     (oldEdge: Edge, newConnection: Connection) =>
@@ -192,6 +206,11 @@ function FlowCanvas() {
       }),
     [setEdges]
   );
+
+// 3. 结束拖拽端点时：清空记录状态
+const onReconnectEnd = useCallback(() => {
+  setReconnectingEdge(null);
+}, []);
 
   const onPaneContextMenu = useCallback(
     (event: React.MouseEvent | MouseEvent) => {
@@ -287,10 +306,15 @@ const handleExportImage = async (format: 'png' | 'svg') => {
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
+        connectionLineComponent={(props) => (
+          <CustomConnectionLine {...props} reconnectingEdge={reconnectingEdge} />
+        )}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onReconnect={onReconnect}
+        onReconnectStart={onReconnectStart}
+        onReconnectEnd={onReconnectEnd}
         reconnectRadius={8}
         onPaneContextMenu={onPaneContextMenu}
         onPaneClick={onPaneClick}

@@ -116,11 +116,12 @@ export async function encodeFlowToParam(nodes: Node[], edges: Edge[]): Promise<s
     const typeIdx = Math.max(0, PATH_TYPES.indexOf(pathType));
 
     const arrowType =
-      edge.markerStart && edge.markerEnd
+      (edge.data?.arrowType as string) ||
+      (edge.markerStart && edge.markerEnd
         ? 'both'
         : edge.markerEnd
         ? 'arrowclosed'
-        : 'none';
+        : 'none');
     const arrowIdx = Math.max(0, ARROW_TYPES.indexOf(arrowType));
     const anim = edge.animated ? 1 : 0;
     const label = escapeText(String(edge.data?.label || ''));

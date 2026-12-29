@@ -9,11 +9,11 @@ import {
   getBezierPath,
   getStraightPath,
   getSmoothStepPath,
-  MarkerType,
   useReactFlow,
   useViewport,
   type NodeProps,
   type EdgeProps,
+  type ConnectionLineComponentProps,
 } from '@xyflow/react';
 
 // 1. 固定宽度、高度随内容自由扩展的自定义节点
@@ -59,6 +59,7 @@ export function EditableNode({ id, data, selected }: NodeProps) {
             <label style={{ marginTop: '4px' }}>文本:</label>
             <textarea
               rows={3}
+              maxLength={100}
               value={String(data.label || '')}
               onChange={(e) => updateLabel(e.target.value)}
               placeholder="输入内容，支持回车换行"
@@ -80,7 +81,74 @@ export function EditableNode({ id, data, selected }: NodeProps) {
   );
 }
 
-// 2. 带文字标注及顶层 Portal 悬浮编辑框的自定义连线
+// 2. 拖拽拉线 & 调整锚点时的实时预览线（重连时严格继承原连线箭头与线型）
+export function CustomConnectionLine({
+  fromX,
+  fromY,
+  fromPosition,
+  toX,
+  toY,
+  toPosition,
+  reconnectingEdge,
+}: ConnectionLineComponentProps & {
+  reconnectingEdge?: { arrowType: string; pathType: string } | null;
+}) {
+  const arrowType = reconnectingEdge ? reconnectingEdge.arrowType : 'arrowclosed';
+  const pathType = reconnectingEdge ? reconnectingEdge.pathType : 'default';
+
+  let edgePath = '';
+  if (pathType === 'straight') {
+    [edgePath] = getStraightPath({ sourceX: fromX, sourceY: fromY, targetX: toX, targetY: toY });
+  } else if (pathType === 'step') {
+    [edgePath] = getSmoothStepPath({
+      sourceX: fromX, sourceY: fromY, sourcePosition: fromPosition,
+      targetX: toX, targetY: toY, targetPosition: toPosition, borderRadius: 0,
+    });
+  } else if (pathType === 'smoothstep') {
+    [edgePath] = getSmoothStepPath({
+      sourceX: fromX, sourceY: fromY, sourcePosition: fromPosition,
+      targetX: toX, targetY: toY, targetPosition: toPosition,
+    });
+  } else {
+    [edgePath] = getBezierPath({
+      sourceX: fromX, sourceY: fromY, sourcePosition: fromPosition,
+      targetX: toX, targetY: toY, targetPosition: toPosition,
+    });
+  }
+
+  const markerEnd =
+    arrowType === 'arrowclosed' || arrowType === 'both' ? 'url(#preview-arrow)' : undefined;
+  const markerStart =
+    arrowType === 'both' ? 'url(#preview-arrow)' : undefined;
+
+  return (
+    <g>
+      <defs>
+        <marker
+          id="preview-arrow"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f50" />
+        </marker>
+      </defs>
+      <path
+        fill="none"
+        stroke="#f50"
+        strokeWidth={1.5}
+        d={edgePath}
+        markerStart={markerStart}
+        markerEnd={markerEnd}
+      />
+    </g>
+  );
+}
+
+// 3. 带文字标注及稳定实心箭头的自定义连线
 export function EditableEdge({
   id,
   sourceX,
@@ -96,7 +164,6 @@ export function EditableEdge({
   animated,
   data,
 }: EdgeProps) {
-  // 所有 Hook 必须在组件顶层无条件调用
   const { setEdges } = useReactFlow();
   const { x: panX, y: panY, zoom } = useViewport();
   const labelRef = React.useRef<HTMLDivElement | null>(null);
@@ -104,6 +171,15 @@ export function EditableEdge({
 
   const pathType = (data?.pathType as string) || 'default';
   const label = (data?.label as string) || '';
+
+  // 优先读取 data.arrowType；若无则兼容旧数据判断，默认永远为 'arrowclosed'（单向实心箭头）
+  const currentArrow =
+    (data?.arrowType as string) ||
+    (markerStart && markerEnd
+      ? 'both'
+      : markerEnd === undefined && data?.arrowType === 'none'
+      ? 'none'
+      : 'arrowclosed');
 
   React.useLayoutEffect(() => {
     if (label && labelRef.current) {
@@ -133,13 +209,6 @@ export function EditableEdge({
     });
   }
 
-  const currentArrow =
-    markerStart && markerEnd
-      ? 'both'
-      : markerEnd
-      ? 'arrowclosed'
-      : 'none';
-
   const updateEdgeConfig = (updates: {
     label?: string;
     pathType?: string;
@@ -150,32 +219,29 @@ export function EditableEdge({
       eds.map((e) => {
         if (e.id !== id) return e;
         const nextArrow = updates.arrow ?? currentArrow;
-        let markers: { markerStart?: any; markerEnd?: any } = {
-          markerStart: undefined,
-          markerEnd: undefined,
-        };
-        if (nextArrow === 'arrowclosed') {
-          markers = { markerEnd: { type: MarkerType.ArrowClosed } };
-        } else if (nextArrow === 'both') {
-          markers = {
-            markerStart: { type: MarkerType.ArrowClosed },
-            markerEnd: { type: MarkerType.ArrowClosed },
-          };
-        }
-
         return {
           ...e,
           animated: updates.animated ?? e.animated,
           data: {
             ...e.data,
             pathType: updates.pathType ?? pathType,
+            arrowType: nextArrow,
             label: updates.label !== undefined ? updates.label : label,
           },
-          ...markers,
         };
       })
     );
   };
+
+  // 为每条连线生成独立的箭头 marker ID，颜色严格同步线条（选中 #f50 / 普通 #64748b）
+  const strokeColor = selected ? '#f50' : '#64748b';
+  const markerId = `arrow-${id}-${selected ? 'sel' : 'norm'}`;
+  const resolvedMarkerEnd =
+    currentArrow === 'arrowclosed' || currentArrow === 'both'
+      ? `url(#${markerId})`
+      : undefined;
+  const resolvedMarkerStart =
+    currentArrow === 'both' ? `url(#${markerId})` : undefined;
 
   const bottomOffsetPx = labelHeight / 2 + 16;
   const rfContainer = selected ? document.querySelector('.react-flow') : null;
@@ -184,14 +250,28 @@ export function EditableEdge({
 
   return (
     <>
+      <defs>
+        <marker
+          id={markerId}
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={strokeColor} />
+        </marker>
+      </defs>
+
       <BaseEdge
         path={edgePath}
-        markerEnd={markerEnd}
-        markerStart={markerStart}
+        markerEnd={resolvedMarkerEnd}
+        markerStart={resolvedMarkerStart}
         style={{
           ...style,
           strokeWidth: 1.5,
-          stroke: selected ? '#f50' : '#64748b',
+          stroke: strokeColor,
         }}
       />
 
@@ -234,6 +314,7 @@ export function EditableEdge({
               <label style={{ marginTop: '4px' }}>文本:</label>
               <textarea
                 rows={2}
+                maxLength={100}
                 value={label}
                 placeholder="输入连线说明，支持回车换行"
                 onChange={(e) => updateEdgeConfig({ label: e.target.value })}
