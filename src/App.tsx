@@ -19,11 +19,12 @@ import {
 import '@xyflow/react/dist/style.css';
 import './index.css';
 
-import { EditableNode, EditableEdge, CustomConnectionLine } from './CustomElements';
+import { EditableNode, EditableEdge, CustomConnectionLine , ReconnectingContext} from './CustomElements';
 import { encodeFlowToParam, decodeFlowFromParam } from './shareCodec';
 import { downloadFlowImage } from './exportImage';
 
 const STORAGE_KEY = 'react_flow_diagram_data_v2';
+const MAX_NODES_LIMIT = 200;
 
 const nodeTypes = { editable: EditableNode };
 const edgeTypes = { editable: EditableEdge };
@@ -53,12 +54,11 @@ const initialEdges: Edge[] = [
     target: 'n2',
     targetHandle: 'top',
     type: 'editable',
-    data: { pathType: 'default' },
+    data: { pathType: 'default', arrowType: 'arrowclosed' },
     markerEnd: { type: MarkerType.ArrowClosed },
   },
 ];
 
-// 同步读取 localStorage 缓存
 function loadLocalStorageFlow(): { nodes: Node[]; edges: Edge[] } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -87,11 +87,7 @@ function FlowCanvas() {
     flowY: number;
   } | null>(null);
 
-// 1. 在 FlowCanvas 组件内新增状态，记录正在拖拽端点的连线属性
-const [reconnectingEdge, setReconnectingEdge] = useState<{
-  arrowType: string;
-  pathType: string;
-} | null>(null);
+const [reconnectingEdge, setReconnectingEdge] = useState<Edge | null>(null);
 
   // 初始化时异步检查 URL 查询参数 (?d=...)
   useEffect(() => {
@@ -110,7 +106,6 @@ const [reconnectingEdge, setReconnectingEdge] = useState<{
         const cleanUrl = `${window.location.pathname}${newSearch ? `?${newSearch}` : ''}${window.location.hash}`;
         window.history.replaceState(null, '', cleanUrl);
 
-        // 恢复后自动居中适配视角
         requestAnimationFrame(() => fitView({ duration: 300 }));
       }
     });
@@ -164,53 +159,61 @@ const [reconnectingEdge, setReconnectingEdge] = useState<{
     }
   }, [nodes, edges]);
 
-const onConnect = useCallback(
-  (params: Connection) =>
-    setEdges((eds) => {
-      const baseId = `e-${params.source}-${params.target}`;
-      const edgeId = eds.some((e) => e.id === baseId)
-        ? `${baseId}-${Date.now().toString(36)}`
-        : baseId;
+  const onConnect = useCallback(
+    (params: Connection) =>
+      setEdges((eds) => {
+        const baseId = `e-${params.source}-${params.target}`;
+        const edgeId = eds.some((e) => e.id === baseId)
+          ? `${baseId}-${Date.now().toString(36)}`
+          : baseId;
 
-      return addEdge(
-        {
-          ...params,
-          id: edgeId,
-          type: 'editable',
-          data: { pathType: 'default', arrowType: 'arrowclosed' },
-        },
-        eds
-      );
-    }),
-  [setEdges]
-);
-
-// 2. 开始拖拽端点时：记录原连线的箭头与线型
-const onReconnectStart = useCallback((_: React.MouseEvent, edge: Edge) => {
-  const arrowType =
-    (edge.data?.arrowType as string) ||
-    (edge.markerStart && edge.markerEnd ? 'both' : edge.markerEnd ? 'arrowclosed' : 'none');
-  const pathType = (edge.data?.pathType as string) || 'default';
-  setReconnectingEdge({ arrowType, pathType });
-}, []);
+        return addEdge(
+          {
+            ...params,
+            id: edgeId,
+            type: 'editable',
+            data: { pathType: 'default', arrowType: 'arrowclosed' },
+          },
+          eds
+        );
+      }),
+    [setEdges]
+  );
 
   const onReconnect = useCallback(
     (oldEdge: Edge, newConnection: Connection) =>
       setEdges((eds) => {
         const updated = reconnectEdge(oldEdge, newConnection, eds);
         return updated.map((e) =>
-          e.id === oldEdge.id
-            ? { ...e, id: `e-${newConnection.source}-${newConnection.target}` }
-            : e
+          e.id === oldEdge.id ? { ...e, hidden: false } : e
         );
       }),
     [setEdges]
   );
 
-// 3. 结束拖拽端点时：清空记录状态
-const onReconnectEnd = useCallback(() => {
-  setReconnectingEdge(null);
-}, []);
+
+  const onReconnectStart = useCallback(
+    (_: React.MouseEvent, edge: Edge) => {
+      setReconnectingEdge(edge);
+      // 拖动端点期间临时隐藏原连线，消除旧箭头残影
+      setEdges((eds) =>
+        eds.map((e) => (e.id === edge.id ? { ...e, hidden: true } : e))
+      );
+    },
+    [setEdges]
+  );
+
+  const onReconnectEnd = useCallback(
+    (_: MouseEvent | TouchEvent, edge: Edge) => {
+      setReconnectingEdge(null);
+      setEdges((eds) =>
+        eds.map((e) => (e.id === edge.id ? { ...e, hidden: false } : e))
+      );
+    },
+    [setEdges]
+  );
+
+
 
   const onPaneContextMenu = useCallback(
     (event: React.MouseEvent | MouseEvent) => {
@@ -235,6 +238,11 @@ const onReconnectEnd = useCallback(() => {
 
   const handleAddNodeAtCursor = () => {
     if (!menu) return;
+    if (nodes.length >= MAX_NODES_LIMIT) {
+      alert(`最多支持添加 ${MAX_NODES_LIMIT} 个节点`);
+      setMenu(null);
+      return;
+    }
 
     setNodes((nds) => {
       let index = nds.length + 1;
@@ -262,7 +270,6 @@ const onReconnectEnd = useCallback(() => {
     setMenu(null);
   };
 
-  // 异步压缩并复制分享链接
   const handleCopyShareUrl = async () => {
     const compressed = await encodeFlowToParam(nodes, edges);
     const url = new URL(window.location.href);
@@ -279,18 +286,15 @@ const onReconnectEnd = useCallback(() => {
     }
   };
 
-// 2. 在 FlowCanvas 组件内添加导出处理函数
-const handleExportImage = async (format: 'png' | 'svg') => {
-  setMenu(null);
-  // 导出前取消选中态，避免把选中框和编辑气泡截进图片
-  setNodes((nds) => nds.map((n) => ({ ...n, selected: false })));
-  setEdges((eds) => eds.map((e) => ({ ...e, selected: false })));
+  const handleExportImage = async (format: 'png' | 'svg') => {
+    setMenu(null);
+    setNodes((nds) => nds.map((n) => ({ ...n, selected: false })));
+    setEdges((eds) => eds.map((e) => ({ ...e, selected: false })));
 
-  // 等待一帧 DOM 更新后执行高清截图
-  requestAnimationFrame(() => {
-    downloadFlowImage(nodes, format);
-  });
-};
+    requestAnimationFrame(() => {
+      downloadFlowImage(nodes, format);
+    });
+  };
 
   const handleResetCanvas = () => {
     localStorage.removeItem(STORAGE_KEY);
@@ -301,14 +305,13 @@ const handleExportImage = async (format: 'png' | 'svg') => {
 
   return (
     <div style={{ width: '100vw', height: '100vh' }} onContextMenu={(e) => e.preventDefault()}>
+    <ReconnectingContext.Provider value={reconnectingEdge}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        connectionLineComponent={(props) => (
-          <CustomConnectionLine {...props} reconnectingEdge={reconnectingEdge} />
-        )}
+        connectionLineComponent={CustomConnectionLine}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -328,6 +331,7 @@ const handleExportImage = async (format: 'png' | 'svg') => {
         <Controls />
         <MiniMap />
       </ReactFlow>
+    </ReconnectingContext.Provider>
 
       {menu && (
         <div

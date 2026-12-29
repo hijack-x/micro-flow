@@ -152,3 +152,12 @@ html, body, #root {
   background: #eff6ff;
   color: #2563eb;
 }
+
+/* 锁定连接锚点盒模型，消除磁吸预览与正式连线落点之间的偏差 */
+.react-flow__handle {
+  box-sizing: border-box !important;
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 6px !important;
+  min-height: 6px !important;
+}

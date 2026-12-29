@@ -16,7 +16,44 @@ import {
   type ConnectionLineComponentProps,
 } from '@xyflow/react';
 
-// 1. 固定宽度、高度随内容自由扩展的自定义节点
+// 公共辅助函数：根据节点内部 handleBounds，精确计算锚点外边缘中点坐标
+function getHandleEdgePoint(
+  node: any,
+  handle: any,
+  position: Position,
+  fallbackX: number,
+  fallbackY: number
+): [number, number] {
+  if (!node || !handle) {
+    return [fallbackX, fallbackY];
+  }
+
+  const absPos = node.internals?.positionAbsolute ?? node.position;
+  const allHandles = [
+    ...(node.internals?.handleBounds?.source ?? []),
+    ...(node.internals?.handleBounds?.target ?? []),
+  ];
+  const matched = allHandles.find((h) => h.id === handle.id) ?? handle;
+
+  const hX = absPos.x + matched.x;
+  const hY = absPos.y + matched.y;
+
+  switch (position) {
+    case Position.Top:
+      return [hX + matched.width / 2, hY];
+    case Position.Bottom:
+      return [hX + matched.width / 2, hY + matched.height];
+    case Position.Left:
+      return [hX, hY + matched.height / 2];
+    case Position.Right:
+      return [hX + matched.width, hY + matched.height / 2];
+    default:
+      return [fallbackX, fallbackY];
+  }
+}
+
+
+// ================= 自定义节点 =================
 export function EditableNode({ id, data, selected }: NodeProps) {
   const { setNodes } = useReactFlow();
 
@@ -81,59 +118,160 @@ export function EditableNode({ id, data, selected }: NodeProps) {
   );
 }
 
-// 2. 拖拽拉线 & 调整锚点时的实时预览线（重连时严格继承原连线箭头与线型）
+// 辅助函数：根据锚点方向，将线条端点向外退让 offset 像素，给箭头留出物理空间
+function offsetPointByPosition(
+  x: number,
+  y: number,
+  position: Position,
+  offset: number
+): [number, number] {
+  switch (position) {
+    case Position.Top:
+      return [x, y - offset];
+    case Position.Bottom:
+      return [x, y + offset];
+    case Position.Left:
+      return [x - offset, y];
+    case Position.Right:
+      return [x + offset, y];
+    default:
+      return [x, y];
+  }
+}
+
+// 统一的箭头物理尺寸（markerWidth=6, viewBox=10x10 且三角画满到 x=10 -> 实际长度精准等于 6px）
+const ARROW_LENGTH = 6;
+
+// 新增：用于安全传递当前正在重连的连线状态，避免内联组件导致 React Flow 重复挂载预览线
+export const ReconnectingContext = React.createContext<Edge | null>(null);
+
+// ================= 拖拽拉线与重连预览线（同源坐标读取，零偏差） =================
 export function CustomConnectionLine({
   fromX,
   fromY,
   fromPosition,
+  fromNode,
+  fromHandle,
   toX,
   toY,
   toPosition,
-  reconnectingEdge,
-}: ConnectionLineComponentProps & {
-  reconnectingEdge?: { arrowType: string; pathType: string } | null;
-}) {
-  const arrowType = reconnectingEdge ? reconnectingEdge.arrowType : 'arrowclosed';
-  const pathType = reconnectingEdge ? reconnectingEdge.pathType : 'default';
+  toNode,
+  toHandle,
+}: ConnectionLineComponentProps) {
+  const reconnectingEdge = React.useContext(ReconnectingContext);
+
+  const arrowType = reconnectingEdge
+    ? (reconnectingEdge.data?.arrowType as string) ?? 'arrowclosed'
+    : 'arrowclosed';
+  const pathType = reconnectingEdge
+    ? (reconnectingEdge.data?.pathType as string) || 'default'
+    : 'default';
+
+  const origHasStartArrow = arrowType === 'both';
+  const origHasEndArrow = arrowType === 'arrowclosed' || arrowType === 'both';
+
+  // 判断预览线的固定端是否为原连线的起点
+  let isFromOriginalSource = true;
+  if (reconnectingEdge && fromNode) {
+    const sameNodeAsSource = fromNode.id === reconnectingEdge.source;
+    const sameHandleAsSource =
+      (fromHandle?.id || null) === (reconnectingEdge.sourceHandle || null);
+    isFromOriginalSource = sameNodeAsSource && sameHandleAsSource;
+  }
+
+  const showFromArrow = isFromOriginalSource ? origHasStartArrow : origHasEndArrow;
+  const showToArrow = isFromOriginalSource ? origHasEndArrow : origHasStartArrow;
+
+  // 1. 计算固定端（from 端）的精确坐标与箭头退让
+  const [finalSourceX, finalSourceY] = getHandleEdgePoint(
+    fromNode,
+    fromHandle,
+    fromPosition,
+    fromX,
+    fromY
+  );
+  const [adjFromX, adjFromY] = showFromArrow
+    ? offsetPointByPosition(finalSourceX, finalSourceY, fromPosition, ARROW_LENGTH)
+    : [finalSourceX, finalSourceY];
+
+  // 2. 计算目标端（to 端）的精确坐标与箭头退让
+  const [finalTargetX, finalTargetY] = getHandleEdgePoint(
+    toNode,
+    toHandle,
+    toPosition,
+    toX,
+    toY
+  );
+  const [adjToX, adjToY] =
+    showToArrow && toHandle
+      ? offsetPointByPosition(finalTargetX, finalTargetY, toPosition, ARROW_LENGTH)
+      : [finalTargetX, finalTargetY];
 
   let edgePath = '';
   if (pathType === 'straight') {
-    [edgePath] = getStraightPath({ sourceX: fromX, sourceY: fromY, targetX: toX, targetY: toY });
+    [edgePath] = getStraightPath({
+      sourceX: adjFromX,
+      sourceY: adjFromY,
+      targetX: adjToX,
+      targetY: adjToY,
+    });
   } else if (pathType === 'step') {
     [edgePath] = getSmoothStepPath({
-      sourceX: fromX, sourceY: fromY, sourcePosition: fromPosition,
-      targetX: toX, targetY: toY, targetPosition: toPosition, borderRadius: 0,
+      sourceX: adjFromX,
+      sourceY: adjFromY,
+      sourcePosition: fromPosition,
+      targetX: adjToX,
+      targetY: adjToY,
+      targetPosition: toPosition,
+      borderRadius: 0,
     });
   } else if (pathType === 'smoothstep') {
     [edgePath] = getSmoothStepPath({
-      sourceX: fromX, sourceY: fromY, sourcePosition: fromPosition,
-      targetX: toX, targetY: toY, targetPosition: toPosition,
+      sourceX: adjFromX,
+      sourceY: adjFromY,
+      sourcePosition: fromPosition,
+      targetX: adjToX,
+      targetY: adjToY,
+      targetPosition: toPosition,
     });
   } else {
     [edgePath] = getBezierPath({
-      sourceX: fromX, sourceY: fromY, sourcePosition: fromPosition,
-      targetX: toX, targetY: toY, targetPosition: toPosition,
+      sourceX: adjFromX,
+      sourceY: adjFromY,
+      sourcePosition: fromPosition,
+      targetX: adjToX,
+      targetY: adjToY,
+      targetPosition: toPosition,
+      curvature: 0.25,
     });
   }
-
-  const markerEnd =
-    arrowType === 'arrowclosed' || arrowType === 'both' ? 'url(#preview-arrow)' : undefined;
-  const markerStart =
-    arrowType === 'both' ? 'url(#preview-arrow)' : undefined;
 
   return (
     <g>
       <defs>
         <marker
-          id="preview-arrow"
+          id="preview-arrow-end"
           viewBox="0 0 10 10"
-          refX="8"
+          refX={toHandle ? '0' : '9'}
           refY="5"
-          markerWidth="6"
-          markerHeight="6"
+          markerWidth={ARROW_LENGTH}
+          markerHeight={ARROW_LENGTH}
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#f50" />
+        </marker>
+        <marker
+          id="preview-arrow-start"
+          viewBox="0 0 10 10"
+          refX="0"
+          refY="5"
+          markerWidth={ARROW_LENGTH}
+          markerHeight={ARROW_LENGTH}
+          markerUnits="userSpaceOnUse"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f50" />
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#f50" />
         </marker>
       </defs>
       <path
@@ -141,14 +279,14 @@ export function CustomConnectionLine({
         stroke="#f50"
         strokeWidth={1.5}
         d={edgePath}
-        markerStart={markerStart}
-        markerEnd={markerEnd}
+        markerStart={showFromArrow ? 'url(#preview-arrow-start)' : undefined}
+        markerEnd={showToArrow ? 'url(#preview-arrow-end)' : undefined}
       />
     </g>
   );
 }
 
-// 3. 带文字标注及稳定实心箭头的自定义连线
+// ================= 自定义连线（锚点 <- 箭头 <- 线 零缝隙物理衔接） =================
 export function EditableEdge({
   id,
   sourceX,
@@ -172,7 +310,6 @@ export function EditableEdge({
   const pathType = (data?.pathType as string) || 'default';
   const label = (data?.label as string) || '';
 
-  // 优先读取 data.arrowType；若无则兼容旧数据判断，默认永远为 'arrowclosed'（单向实心箭头）
   const currentArrow =
     (data?.arrowType as string) ||
     (markerStart && markerEnd
@@ -189,23 +326,56 @@ export function EditableEdge({
     }
   }, [label, selected]);
 
+  const hasStartArrow = currentArrow === 'both';
+  const hasEndArrow = currentArrow === 'arrowclosed' || currentArrow === 'both';
+
+  const [adjSourceX, adjSourceY] = hasStartArrow
+    ? offsetPointByPosition(sourceX, sourceY, sourcePosition, ARROW_LENGTH)
+    : [sourceX, sourceY];
+
+  const [adjTargetX, adjTargetY] = hasEndArrow
+    ? offsetPointByPosition(targetX, targetY, targetPosition, ARROW_LENGTH)
+    : [targetX, targetY];
+
   let edgePath = '';
   let labelX = 0;
   let labelY = 0;
 
   if (pathType === 'straight') {
-    [edgePath, labelX, labelY] = getStraightPath({ sourceX, sourceY, targetX, targetY });
+    [edgePath, labelX, labelY] = getStraightPath({
+      sourceX: adjSourceX,
+      sourceY: adjSourceY,
+      targetX: adjTargetX,
+      targetY: adjTargetY,
+    });
   } else if (pathType === 'step') {
     [edgePath, labelX, labelY] = getSmoothStepPath({
-      sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, borderRadius: 0,
+      sourceX: adjSourceX,
+      sourceY: adjSourceY,
+      sourcePosition,
+      targetX: adjTargetX,
+      targetY: adjTargetY,
+      targetPosition,
+      borderRadius: 0,
     });
   } else if (pathType === 'smoothstep') {
     [edgePath, labelX, labelY] = getSmoothStepPath({
-      sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition,
+      sourceX: adjSourceX,
+      sourceY: adjSourceY,
+      sourcePosition,
+      targetX: adjTargetX,
+      targetY: adjTargetY,
+      targetPosition,
     });
   } else {
     [edgePath, labelX, labelY] = getBezierPath({
-      sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition,
+      sourceX: adjSourceX,
+      sourceY: adjSourceY,
+      sourcePosition,
+      targetX: adjTargetX,
+      targetY: adjTargetY,
+      targetPosition,
+      curvature: 0.25,
     });
   }
 
@@ -233,15 +403,12 @@ export function EditableEdge({
     );
   };
 
-  // 为每条连线生成独立的箭头 marker ID，颜色严格同步线条（选中 #f50 / 普通 #64748b）
   const strokeColor = selected ? '#f50' : '#64748b';
-  const markerId = `arrow-${id}-${selected ? 'sel' : 'norm'}`;
-  const resolvedMarkerEnd =
-    currentArrow === 'arrowclosed' || currentArrow === 'both'
-      ? `url(#${markerId})`
-      : undefined;
-  const resolvedMarkerStart =
-    currentArrow === 'both' ? `url(#${markerId})` : undefined;
+  const endMarkerId = `arrow-end-${id}-${selected ? 'sel' : 'norm'}`;
+  const startMarkerId = `arrow-start-${id}-${selected ? 'sel' : 'norm'}`;
+
+  const resolvedMarkerEnd = hasEndArrow ? `url(#${endMarkerId})` : undefined;
+  const resolvedMarkerStart = hasStartArrow ? `url(#${startMarkerId})` : undefined;
 
   const bottomOffsetPx = labelHeight / 2 + 16;
   const rfContainer = selected ? document.querySelector('.react-flow') : null;
@@ -252,15 +419,28 @@ export function EditableEdge({
     <>
       <defs>
         <marker
-          id={markerId}
+          id={endMarkerId}
           viewBox="0 0 10 10"
-          refX="8"
+          refX="0"
           refY="5"
-          markerWidth="6"
-          markerHeight="6"
+          markerWidth={ARROW_LENGTH}
+          markerHeight={ARROW_LENGTH}
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill={strokeColor} />
+        </marker>
+        <marker
+          id={startMarkerId}
+          viewBox="0 0 10 10"
+          refX="0"
+          refY="5"
+          markerWidth={ARROW_LENGTH}
+          markerHeight={ARROW_LENGTH}
+          markerUnits="userSpaceOnUse"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={strokeColor} />
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill={strokeColor} />
         </marker>
       </defs>
 
