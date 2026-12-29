@@ -13,8 +13,10 @@ import {
   useViewport,
   type NodeProps,
   type EdgeProps,
+  type Edge,
   type ConnectionLineComponentProps,
 } from '@xyflow/react';
+
 
 // 公共辅助函数：根据节点内部 handleBounds，精确计算锚点外边缘中点坐标
 function getHandleEdgePoint(
