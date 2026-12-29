@@ -197,7 +197,7 @@ export async function decodeFlowFromParam(
     });
 
     const edges: Edge[] = edgeLines
-      .map((line, idx) => {
+      .map((line, idx): Edge | null => {
         const [
           rawSource,
           sCode = 'b',
@@ -212,7 +212,7 @@ export async function decodeFlowFromParam(
         const source = restoreNodePrefix(rawSource.replace(/[^a-zA-Z0-9_-]/g, ''));
         const target = restoreNodePrefix(rawTarget.replace(/[^a-zA-Z0-9_-]/g, ''));
 
-        // 6. 丢弃指向不存在节点的孤立脏连线
+        // 丢弃指向不存在节点的孤立脏连线
         if (!validNodeIds.has(source) || !validNodeIds.has(target)) {
           return null;
         }
@@ -246,6 +246,7 @@ export async function decodeFlowFromParam(
         };
       })
       .filter((e): e is Edge => e !== null);
+
 
     return { nodes, edges };
   } catch (err) {
