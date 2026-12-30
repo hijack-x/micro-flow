@@ -18,7 +18,9 @@ html, body, #root {
 
 /* 允许输入框与多行文本框正常选择、光标定位和复制粘贴 */
 input,
-textarea {
+textarea,
+.text-selectable,
+.text-selectable * {
   -webkit-user-select: text;
   -moz-user-select: text;
   -ms-user-select: text;
@@ -223,14 +225,4 @@ textarea {
   .react-flow__minimap {
     display: none !important;
   }
-}
-
-/* 允许帮助说明弹窗内的文本自由选择与复制 */
-.rf-help-modal,
-.rf-help-modal * {
-  -webkit-user-select: text;
-  -moz-user-select: text;
-  -ms-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
 }

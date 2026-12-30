@@ -56,7 +56,7 @@ export function HelpButton() {
           }}
         >
           <div
-            className="rf-help-modal"
+            className="text-selectable"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
