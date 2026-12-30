@@ -305,8 +305,80 @@ const [reconnectingEdge, setReconnectingEdge] = useState<Edge | null>(null);
     setMenu(null);
   };
 
+  // 记录移动端长按计时器与初始触摸坐标
+  const longPressTimerRef = React.useRef<number | null>(null);
+  const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
+
+  const clearLongPress = useCallback(() => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }, []);
+
+    const handleTouchStartCapture = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (e.touches.length !== 1) {
+        clearLongPress();
+        return;
+      }
+      const target = e.target as HTMLElement;
+      // 只要不是点在节点、连线、弹窗、控制栏或菜单上，全部视为画布空白处
+      if (
+        target.closest(
+          '.react-flow__node, .react-flow__edge, .rf-floating-popover, .rf-context-menu, .react-flow__panel, .react-flow__controls, .react-flow__minimap'
+        )
+      ) {
+        return;
+      }
+
+      const touch = e.touches[0];
+      const clientX = touch.clientX;
+      const clientY = touch.clientY;
+      touchStartPosRef.current = { x: clientX, y: clientY };
+
+      clearLongPress();
+      longPressTimerRef.current = window.setTimeout(() => {
+        const flowPos = screenToFlowPosition({ x: clientX, y: clientY });
+        setMenu({
+          screenX: Math.min(clientX, window.innerWidth - 180),
+          screenY: Math.min(clientY, window.innerHeight - 220),
+          flowX: flowPos.x,
+          flowY: flowPos.y,
+        });
+      }, 450);
+    },
+    [screenToFlowPosition, clearLongPress]
+  );
+
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (!touchStartPosRef.current || e.touches.length !== 1) {
+        clearLongPress();
+        return;
+      }
+      const touch = e.touches[0];
+      const dx = Math.abs(touch.clientX - touchStartPosRef.current.x);
+      const dy = Math.abs(touch.clientY - touchStartPosRef.current.y);
+      // 手指移动超过 8px 说明用户在拖拽平移画布，取消长按菜单
+      if (dx > 8 || dy > 8) {
+        clearLongPress();
+      }
+    },
+    [clearLongPress]
+  );
+
+
   return (
-    <div style={{ width: '100vw', height: '100vh' }} onContextMenu={(e) => e.preventDefault()}>
+    <div
+      style={{ width: '100vw', height: '100dvh', position: 'relative', overflow: 'hidden', touchAction: 'none' }}
+      onContextMenu={(e) => e.preventDefault()}
+      onTouchStartCapture={handleTouchStartCapture}
+      onTouchMoveCapture={handleTouchMove}
+      onTouchEndCapture={clearLongPress}
+      onTouchCancelCapture={clearLongPress}
+    >
     <ReconnectingContext.Provider value={reconnectingEdge}>
       <ReactFlow
         nodes={nodes}
