@@ -30,6 +30,7 @@ import { decodeFlowFromParam } from './shareCodec';
 import { HelpButton } from './HelpModal';
 import { config } from './config';
 
+const maxNodesLimit = config.maxNodesLimit;
 const storageKey = config.storageKey;
 const initialNodes: Node[] = config.initialNodes;
 const initialEdges: Edge[] = config.initialEdges;
@@ -263,6 +264,7 @@ function FlowCanvas() {
         menu={menu}
         onClose={closeMenu}
         storageKey={storageKey}
+        maxNodesLimit={maxNodesLimit}
         initialNodes={initialNodes}
         initialEdges={initialEdges}
       />
