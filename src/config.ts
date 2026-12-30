@@ -4,9 +4,6 @@ const isTouchDevice =
   typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 export const config = {
-  /** 是否为触控设备 */
-  isTouchDevice,
-
   /** 应用名称 */
   appName: 'Micro Flow',
 
