@@ -162,6 +162,20 @@ function FlowCanvas() {
     }
   }, [nodes, edges]);
 
+  // 校验连接有效性：禁止同一节点的同一个锚点连接自己
+  const isValidConnection = useCallback(
+    (connection: Edge | Connection) => {
+      if (
+        connection.source === connection.target &&
+        (connection.sourceHandle || null) === (connection.targetHandle || null)
+      ) {
+        return false;
+      }
+      return true;
+    },
+    []
+  );
+
   const onConnect = useCallback(
     (params: Connection) =>
       setEdges((eds) => {
@@ -243,6 +257,7 @@ function FlowCanvas() {
           onPaneContextMenu={onPaneContextMenu}
           onPaneClick={closeMenu}
           connectionMode={ConnectionMode.Loose}
+          isValidConnection={isValidConnection}
           deleteKeyCode={['Delete', 'Backspace']}
           elevateNodesOnSelect={false}
           elevateEdgesOnSelect={false}
