@@ -4,6 +4,8 @@ English | [简体中文](./README.md)
 
 **Open Flow** is a minimalist, zero-backend, pure client-side flowchart editor and sharing tool built with `@xyflow/react`. Designed with a clean, distraction-free canvas, it replaces bulky sidebars with **context-sensitive floating editors** and an **ultra-compact URL compression protocol**—allowing you to create diagrams instantly and share an entire flowchart via a single URL.
 
+![Open Flow Preview](./public/flowchart.png)
+
 ---
 
 ## ✨ Key Features
@@ -72,7 +74,7 @@ Deploy the generated `dist/` folder to any static hosting platform (Nginx, Verce
 
 ## 🤝 Acknowledgments
 
-This project was co-designed and developed by the author in collaboration with **Google Gemini**—iterating together from the minimalist context-sensitive UI and custom React Flow elements to the byte-level compressed URL sharing protocol and security hardening.
+This project was co-designed and developed by the author in collaboration with **Google Gemini**.
 
 ## 📄 License
 
