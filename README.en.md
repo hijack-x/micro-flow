@@ -78,4 +78,4 @@ This project was co-designed and developed by the author in collaboration with *
 
 ## 📄 License
 
-This project is open-sourced under the [MIT License](./LICENSE). Feel free to use, modify, and deploy it publicly or commercially.
+This project is open-sourced under the [MIT + NO CLAUDE License](./LICENSE). Feel free to use, modify, and deploy it publicly or commercially.
