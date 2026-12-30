@@ -57,7 +57,7 @@ function getHandleEdgePoint(
 
 // ================= 自定义节点 =================
 export function EditableNode({ id, data, selected }: NodeProps) {
-  const { setNodes } = useReactFlow();
+  const { setNodes, deleteElements } = useReactFlow();
 
   const updateLabel = (newLabel: string) => {
     setNodes((nds) =>
@@ -92,7 +92,13 @@ export function EditableNode({ id, data, selected }: NodeProps) {
         <div className="rf-floating-popover nodrag nopan">
           <div className="rf-popover-header">
             <span>编辑节点</span>
-            <span className="rf-hint">按 Delete键删除</span>
+            <span
+              className="rf-hint rf-delete-btn"
+              onClick={() => deleteElements({ nodes: [{ id }] })}
+              title="点击删除此节点"
+            >
+              点击删除
+            </span>
           </div>
           <div className="rf-popover-row" style={{ alignItems: 'flex-start' }}>
             <label style={{ marginTop: '4px' }}>文本:</label>
@@ -304,7 +310,7 @@ export function EditableEdge({
   animated,
   data,
 }: EdgeProps) {
-  const { setEdges } = useReactFlow();
+  const { setEdges, deleteElements } = useReactFlow();
   const { x: panX, y: panY, zoom } = useViewport();
   const labelRef = React.useRef<HTMLDivElement | null>(null);
   const [labelHeight, setLabelHeight] = React.useState(0);
@@ -490,7 +496,13 @@ export function EditableEdge({
           >
             <div className="rf-popover-header">
               <span>编辑连线</span>
-              <span className="rf-hint">按 Delete键删除</span>
+              <span
+                className="rf-hint rf-delete-btn"
+                onClick={() => deleteElements({ edges: [{ id }] })}
+                title="点击删除此连线"
+              >
+                点击删除
+              </span>
             </div>
             <div className="rf-popover-row" style={{ alignItems: 'flex-start' }}>
               <label style={{ marginTop: '4px' }}>文本:</label>

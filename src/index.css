@@ -161,3 +161,15 @@ html, body, #root {
   min-width: 6px !important;
   min-height: 6px !important;
 }
+
+.rf-delete-btn {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.rf-delete-btn:hover,
+.rf-delete-btn:active {
+  color: #ef4444;
+}
