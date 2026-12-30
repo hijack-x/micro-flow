@@ -224,3 +224,13 @@ textarea {
     display: none !important;
   }
 }
+
+/* 允许帮助说明弹窗内的文本自由选择与复制 */
+.rf-help-modal,
+.rf-help-modal * {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
