@@ -17,6 +17,7 @@ import {
   type Edge,
   type ConnectionLineComponentProps,
 } from '@xyflow/react';
+import { config } from './config';
 
 // 监听当前画布总选中元素数量，仅当总选中数 === 1 且自身被选中时返回 true
 function useIsSingleSelected(selected?: boolean) {
@@ -339,10 +340,6 @@ export function EditableEdge({
   data,
 }: EdgeProps) {
   const { setEdges, deleteElements } = useReactFlow();
-  const isTouchDevice = React.useMemo(
-    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
-    []
-  );
   const { x: panX, y: panY, zoom } = useViewport();
   const labelRef = React.useRef<HTMLDivElement | null>(null);
   const [labelHeight, setLabelHeight] = React.useState(0);
@@ -490,7 +487,7 @@ export function EditableEdge({
         path={edgePath}
         markerEnd={resolvedMarkerEnd}
         markerStart={resolvedMarkerStart}
-        interactionWidth={isTouchDevice ? 36 : 20}
+        interactionWidth={config.edgeClickResponseWidth}
         style={{
           ...style,
           strokeWidth: 1.5,

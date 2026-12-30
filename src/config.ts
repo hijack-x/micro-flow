@@ -6,19 +6,27 @@ const isTouchDevice =
 export const config = {
   /** 是否为触控设备 */
   isTouchDevice,
+
   /** 应用名称 */
   appName: 'Micro Flow',
+
   /** GitHub 仓库地址 */
   repoUrl: 'https://github.com/hijack-x/micro-flow',
+
   /** localStorage 存储键名 */
   storageKey: 'flow_data',
+
   /** 最大允许添加节点数量 */
   maxNodesLimit: 200,
 
-  /** 自动根据设备类型决定的交互热区参数 */
-  reconnectRadius: isTouchDevice ? 24 : 8,
+  /** 拉出连线靠近目标节点锚点时的自动磁吸半径 */
   connectionRadius: isTouchDevice ? 24 : 20,
-  edgeInteractionWidth: isTouchDevice ? 36 : 20,
+
+  /** 连线两端重新连接时的端点抓取热区半径 */
+  reconnectRadius: isTouchDevice ? 24 : 8,
+
+  /** 连线点击响应宽度 */
+  edgeClickResponseWidth: isTouchDevice ? 36 : 20,
 
   /** 默认初始节点 */
   initialNodes: [
