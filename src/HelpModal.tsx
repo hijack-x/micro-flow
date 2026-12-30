@@ -86,7 +86,7 @@ export function HelpButton() {
               }}
             >
               <strong style={{ fontSize: '18px', color: '#0f172a', letterSpacing: '0.2px' }}>
-                Micro Flow 使用说明
+                {config.appName} 使用说明
               </strong>
               <button
                 type="button"
