@@ -7,6 +7,25 @@ html, body, #root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
+/* 禁止整个页面的文本选择与 iOS 长按默认弹出菜单 */
+* {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 允许输入框与多行文本框正常选择、光标定位和复制粘贴 */
+input,
+textarea {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* ================= 节点与连线悬浮编辑框 ================= */
 .react-flow__node-toolbar,
 .rf-floating-popover {
@@ -172,4 +191,16 @@ html, body, #root {
 .rf-delete-btn:hover,
 .rf-delete-btn:active {
   color: #ef4444;
+}
+
+.react-flow__pane {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .react-flow__minimap {
+    display: none !important;
+  }
 }
