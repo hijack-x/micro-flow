@@ -190,6 +190,15 @@ export function CustomConnectionLine({
   const showFromArrow = isFromOriginalSource ? origHasStartArrow : origHasEndArrow;
   const showToArrow = isFromOriginalSource ? origHasEndArrow : origHasStartArrow;
 
+  // 判断当前磁吸到的目标锚点是否就是起始锚点本身
+  const isSameAnchor =
+    Boolean(fromNode && toNode && fromNode.id === toNode.id) &&
+    (fromHandle?.id || null) === (toHandle?.id || null);
+
+  // 如果是起始锚点自身，忽略其磁吸状态
+  const effectiveToHandle = isSameAnchor ? null : toHandle;
+
+
   // 1. 计算固定端（from 端）的精确坐标与箭头退让
   const [finalSourceX, finalSourceY] = getHandleEdgePoint(
     fromNode,
@@ -203,17 +212,21 @@ export function CustomConnectionLine({
     : [finalSourceX, finalSourceY];
 
   // 2. 计算目标端（to 端）的精确坐标与箭头退让
-  const [finalTargetX, finalTargetY] = getHandleEdgePoint(
-    toNode,
-    toHandle,
-    toPosition,
-    toX,
-    toY
-  );
+  const [finalTargetX, finalTargetY] = effectiveToHandle
+    ? getHandleEdgePoint(toNode, effectiveToHandle, toPosition, toX, toY)
+    : [toX, toY];
+
   const [adjToX, adjToY] =
-    showToArrow && toHandle
+    showToArrow && effectiveToHandle
       ? offsetPointByPosition(finalTargetX, finalTargetY, toPosition, ARROW_LENGTH)
       : [finalTargetX, finalTargetY];
+
+  // 手指刚按下或停留在起始锚点极近范围内（< 6px）时隐藏预览线
+  const dist = Math.hypot(adjToX - adjFromX, adjToY - adjFromY);
+  if (dist < 6) {
+    return null;
+  }
+
 
   let edgePath = '';
   if (pathType === 'straight') {
@@ -260,7 +273,7 @@ export function CustomConnectionLine({
         <marker
           id="preview-arrow-end"
           viewBox="0 0 10 10"
-          refX={toHandle ? '0' : '9'}
+          refX={effectiveToHandle ? '0' : '9'}
           refY="5"
           markerWidth={ARROW_LENGTH}
           markerHeight={ARROW_LENGTH}
