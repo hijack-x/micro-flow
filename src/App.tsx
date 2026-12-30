@@ -370,6 +370,11 @@ const [reconnectingEdge, setReconnectingEdge] = useState<Edge | null>(null);
   );
 
 
+  const isTouchDevice = React.useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+    []
+  );
+
   return (
     <div
       style={{ width: '100vw', height: '100dvh', position: 'relative', overflow: 'hidden', touchAction: 'none' }}
@@ -392,7 +397,8 @@ const [reconnectingEdge, setReconnectingEdge] = useState<Edge | null>(null);
         onReconnect={onReconnect}
         onReconnectStart={onReconnectStart}
         onReconnectEnd={onReconnectEnd}
-        reconnectRadius={8}
+        reconnectRadius={isTouchDevice ? 24 : 8}
+        connectionRadius={isTouchDevice ? 24 : 20}
         onPaneContextMenu={onPaneContextMenu}
         onPaneClick={onPaneClick}
         connectionMode={ConnectionMode.Loose}

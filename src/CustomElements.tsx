@@ -311,6 +311,10 @@ export function EditableEdge({
   data,
 }: EdgeProps) {
   const { setEdges, deleteElements } = useReactFlow();
+  const isTouchDevice = React.useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+    []
+  );
   const { x: panX, y: panY, zoom } = useViewport();
   const labelRef = React.useRef<HTMLDivElement | null>(null);
   const [labelHeight, setLabelHeight] = React.useState(0);
@@ -456,6 +460,7 @@ export function EditableEdge({
         path={edgePath}
         markerEnd={resolvedMarkerEnd}
         markerStart={resolvedMarkerStart}
+        interactionWidth={isTouchDevice ? 36 : 20}
         style={{
           ...style,
           strokeWidth: 1.5,

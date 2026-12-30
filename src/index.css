@@ -181,6 +181,26 @@ textarea {
   min-height: 6px !important;
 }
 
+/* 保持节点锚点 6px 极简视觉外观，同时通过透明伪元素将手指触摸热区扩大到 28x28px */
+.react-flow__handle {
+  position: absolute;
+}
+
+/* 仅在手机/平板等触控设备上，将节点锚点透明触摸热区扩大到 28x28px；PC 鼠标端保持原样 */
+@media (pointer: coarse) {
+  .react-flow__handle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: transparent;
+  }
+}
+
 .rf-delete-btn {
   cursor: pointer;
   text-decoration: underline;
