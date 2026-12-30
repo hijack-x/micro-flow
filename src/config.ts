@@ -1,6 +1,11 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 
+const isTouchDevice =
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
 export const config = {
+  /** 是否为触控设备 */
+  isTouchDevice,
   /** 应用名称 */
   appName: 'Micro Flow',
   /** GitHub 仓库地址 */
@@ -9,11 +14,11 @@ export const config = {
   storageKey: 'flow_data',
   /** 最大允许添加节点数量 */
   maxNodesLimit: 200,
-  /** 移动端触摸热区 / 磁吸半径 */
-  touchRadius: 24,
-  /** 桌面端默认重连 / 磁吸半径 */
-  desktopReconnectRadius: 8,
-  desktopConnectionRadius: 20,
+
+  /** 自动根据设备类型决定的交互热区参数 */
+  reconnectRadius: isTouchDevice ? 24 : 8,
+  connectionRadius: isTouchDevice ? 24 : 20,
+  edgeInteractionWidth: isTouchDevice ? 36 : 20,
 
   /** 默认初始节点 */
   initialNodes: [
@@ -46,4 +51,4 @@ export const config = {
       markerEnd: { type: MarkerType.ArrowClosed },
     },
   ] as Edge[],
-} as const;
+};
