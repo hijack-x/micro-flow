@@ -109,7 +109,7 @@ export function HelpButton() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', color: '#475569' }}>
               <div>
                 <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a', marginBottom: '6px' }}>
-                  📦 节点：
+                  🔲 节点：
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <div>a) <strong>添加</strong>：画布空白处，点击鼠标右键（手机端长按），选择“添加新的节点”。</div>
