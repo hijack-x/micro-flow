@@ -112,7 +112,7 @@ export function EditableNode({ id, data, selected }: NodeProps) {
               onClick={() => deleteElements({ nodes: [{ id }] })}
               title="点击删除此节点"
             >
-              点击删除
+              删除
             </span>
           </div>
           <div className="rf-popover-row" style={{ alignItems: 'flex-start' }}>
@@ -536,7 +536,7 @@ export function EditableEdge({
                 onClick={() => deleteElements({ edges: [{ id }] })}
                 title="点击删除此连线"
               >
-                点击删除
+                删除
               </span>
             </div>
             <div className="rf-popover-row" style={{ alignItems: 'flex-start' }}>

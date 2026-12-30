@@ -114,7 +114,7 @@ export function HelpButton() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <div>a) <strong>添加</strong>：画布空白处，点击鼠标右键（手机端长按），选择“添加新的节点”。</div>
                   <div>b) <strong>修改</strong>：单击选中节点，在弹出的编辑框中进行相应修改。</div>
-                  <div>c) <strong>删除</strong>：按 Delete 键删除，或点击编辑框右上角点的“点击删除”。</div>
+                  <div>c) <strong>删除</strong>：按 Delete 键删除，或点击编辑框右上角点的“删除”。</div>
                 </div>
               </div>
 
@@ -125,7 +125,7 @@ export function HelpButton() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <div>a) <strong>添加</strong>：从开始节点的锚点拖出连线，拖动吸附到目标节点上的对应锚点。</div>
                   <div>b) <strong>修改</strong>：单击选中连线，在弹出的编辑框中进行相应修改。</div>
-                  <div>c) <strong>删除</strong>：按 Delete 键删除，或点击编辑框右上角点的“点击删除”。</div>
+                  <div>c) <strong>删除</strong>：按 Delete 键删除，或点击编辑框右上角点的“删除”。</div>
                   <div>d) <strong>重连</strong>：把鼠标移到连线靠近端点位置，出现移动指针时点击拖动进行新的连接操作。</div>
                 </div>
               </div>
