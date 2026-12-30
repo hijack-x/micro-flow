@@ -14,10 +14,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@types/jquery": "^4.0.1",
     "@xyflow/react": "^13.0.0",
     "html-to-image": "^2.3.72",
-    "jquery": "^4.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
