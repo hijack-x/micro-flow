@@ -1,7 +1,6 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 
-const isTouchDevice =
-  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+const isTouchDevice = (typeof window !== 'undefined') && window.matchMedia('(pointer: coarse)').matches;
 
 export const config = {
   /** 应用名称 */
