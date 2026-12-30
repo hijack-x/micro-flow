@@ -11,12 +11,25 @@ import {
   getSmoothStepPath,
   useReactFlow,
   useViewport,
+  useOnSelectionChange,
   type NodeProps,
   type EdgeProps,
   type Edge,
   type ConnectionLineComponentProps,
 } from '@xyflow/react';
 
+// 监听当前画布总选中元素数量，仅当总选中数 === 1 且自身被选中时返回 true
+function useIsSingleSelected(selected?: boolean) {
+  const [totalSelected, setTotalSelected] = React.useState(0);
+
+  useOnSelectionChange({
+    onChange: React.useCallback(({ nodes, edges }) => {
+      setTotalSelected(nodes.length + edges.length);
+    }, []),
+  });
+
+  return Boolean(selected) && totalSelected <= 1;
+}
 
 // 公共辅助函数：根据节点内部 handleBounds，精确计算锚点外边缘中点坐标
 function getHandleEdgePoint(
@@ -59,6 +72,8 @@ function getHandleEdgePoint(
 export function EditableNode({ id, data, selected }: NodeProps) {
   const { setNodes, deleteElements } = useReactFlow();
 
+  const isSingleSelected = useIsSingleSelected(selected);
+
   const updateLabel = (newLabel: string) => {
     setNodes((nds) =>
       nds.map((n) => (n.id === id ? { ...n, data: { ...n.data, label: newLabel } } : n))
@@ -88,7 +103,7 @@ export function EditableNode({ id, data, selected }: NodeProps) {
         textAlign: 'center',
       }}
     >
-      <NodeToolbar isVisible={selected} position={Position.Top} offset={14}>
+      <NodeToolbar isVisible={isSingleSelected} position={Position.Top} offset={14}>
         <div className="rf-floating-popover nodrag nopan">
           <div className="rf-popover-header">
             <span>编辑节点</span>
@@ -440,6 +455,8 @@ export function EditableEdge({
   const screenX = labelX * zoom + panX;
   const screenY = labelY * zoom + panY;
 
+  const isSingleSelected = useIsSingleSelected(selected);
+
   return (
     <>
       <defs>
@@ -498,7 +515,7 @@ export function EditableEdge({
         )}
       </EdgeLabelRenderer>
 
-      {selected &&
+      {isSingleSelected &&
         rfContainer &&
         createPortal(
           <div
