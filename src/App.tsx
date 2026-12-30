@@ -34,6 +34,7 @@ const maxNodesLimit = config.maxNodesLimit;
 const storageKey = config.storageKey;
 const initialNodes: Node[] = config.initialNodes;
 const initialEdges: Edge[] = config.initialEdges;
+const repoUrl = config.repoUrl;
 
 const nodeTypes = { editable: EditableNode };
 const edgeTypes = { editable: EditableEdge };
@@ -257,7 +258,7 @@ function FlowCanvas() {
         }}
       >
         <HelpButton />
-        <GithubBadge href="https://github.com/hijack-x/micro-flow" />
+        <GithubBadge href={repoUrl} />
       </div>
 
       <ContextMenu
