@@ -28,6 +28,7 @@ import {
 import { ContextMenu, useCanvasContextMenu } from './ContextMenu';
 import { GithubBadge } from './GithubBadge';
 import { decodeFlowFromParam } from './shareCodec';
+import { HelpButton } from './HelpModal';
 
 const STORAGE_KEY = 'flow_data';
 
@@ -277,8 +278,12 @@ function FlowCanvas() {
           right: 'calc(16px + env(safe-area-inset-right, 0px))',
           zIndex: 1000,
           pointerEvents: 'auto',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
         }}
       >
+        <HelpButton />
         <GithubBadge href="https://github.com/hijack-x/micro-flow" />
       </div>
 
