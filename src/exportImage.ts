@@ -36,7 +36,8 @@ export async function downloadFlowImage(
     return (
       !domNode.classList.contains('rf-floating-popover') &&
       !domNode.classList.contains('react-flow__minimap') &&
-      !domNode.classList.contains('react-flow__controls')
+      !domNode.classList.contains('react-flow__controls') &&
+      !domNode.classList.contains('rf-github-badge')
     );
   };
 

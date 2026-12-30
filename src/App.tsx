@@ -5,6 +5,7 @@ import {
   Background,
   Controls,
   MiniMap,
+  Panel,
   addEdge,
   reconnectEdge,
   useNodesState,
@@ -22,6 +23,7 @@ import './index.css';
 import { EditableNode, EditableEdge, CustomConnectionLine , ReconnectingContext} from './CustomElements';
 import { encodeFlowToParam, decodeFlowFromParam } from './shareCodec';
 import { downloadFlowImage } from './exportImage';
+import { GithubBadge } from './GithubBadge';
 
 const STORAGE_KEY = 'flow_data';
 const MAX_NODES_LIMIT = 200;
@@ -330,6 +332,9 @@ const [reconnectingEdge, setReconnectingEdge] = useState<Edge | null>(null);
         <Background />
         <Controls />
         <MiniMap />
+        <Panel position="top-right" className="rf-github-badge">
+          <GithubBadge href="https://github.com/hijack-x/micro-flow/" />
+        </Panel>
       </ReactFlow>
     </ReconnectingContext.Provider>
 
