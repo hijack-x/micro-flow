@@ -2,7 +2,7 @@
 
 [English](./README.en.md) | 简体中文
 
-**Micro Flow** 是一款轻量级的在线流程图设计与分享工具。基于 `@xyflow/react` 构建，打开网页即可自由创作，右键复制分享链接即可将整张流程图分享给他人。
+**Micro Flow** 是一款轻量级的在线流程图设计与分享工具，基于 `@xyflow/react` 构建。打开网页即可自由创作，右键复制分享链接即可将整张流程图分享给他人。
 
 ![Micro Flow 界面预览](./public/flowchart.png)
 
