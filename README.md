@@ -78,4 +78,4 @@ npm run build
 
 ## 📄 开源协议
 
-本项目基于 [MIT License](./LICENSE) 开源，欢迎自由使用、修改与公开部署。
+本项目基于 [MIT + NO CLAUDE License](./LICENSE) 开源，欢迎自由使用、修改与公开部署。
