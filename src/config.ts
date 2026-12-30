@@ -52,6 +52,7 @@ export const config = {
       target: 'n2',
       targetHandle: 'top',
       type: 'editable',
+      animated: true,
       data: { pathType: 'default', arrowType: 'arrowclosed' },
       markerEnd: { type: MarkerType.ArrowClosed },
     },
