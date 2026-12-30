@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import config from './config';
 
 export function HelpButton() {
   const [open, setOpen] = useState(false);
@@ -138,6 +139,23 @@ export function HelpButton() {
                   <div>a) <strong>自动保存</strong>：所有编辑实时保存在本地浏览器中，刷新页面数据不丢失。</div>
                   <div>b) <strong>分享与导出</strong>：右键菜单，可复制分享链接或导出高清 PNG / 矢量 SVG图。</div>
                   <div>c) <strong>批量操作</strong>：按住 Shift 键 + 鼠标拖动可框选多个目标，从而进行整体移动或删除。</div>
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a', marginBottom: '6px' }}>
+                  🏠 项目：
+                </div>
+                <div>
+                  <strong>开源地址</strong>：
+                  <a
+                    href={config.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#2563eb', textDecoration: 'underline', wordBreak: 'break-all' }}
+                  >
+                    {config.repoUrl}
+                  </a>
                 </div>
               </div>
             </div>
