@@ -210,7 +210,7 @@ export function ContextMenu({
       style={{ top: menu.screenY, left: menu.screenX }}
     >
       <button className="rf-context-menu-item" onClick={handleAddNode}>
-        ➕ 在此处添加节点
+        ➕ 添加节点
       </button>
       <button className="rf-context-menu-item" onClick={handleCopyShareUrl}>
         🔗 复制分享链接
