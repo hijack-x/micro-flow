@@ -112,7 +112,7 @@ export function HelpButton() {
                   📦 节点：
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div>a) <strong>添加</strong>：画布空白处，点击鼠标右键（手机端长按），选择“添加节点”。</div>
+                  <div>a) <strong>添加</strong>：画布空白处，点击鼠标右键（手机端长按），选择“添加新的节点”。</div>
                   <div>b) <strong>修改</strong>：单击选中节点，在弹出的编辑框中进行相应修改。</div>
                   <div>c) <strong>删除</strong>：按 Delete 键删除，或点击编辑框右上角点的“点击删除”。</div>
                 </div>

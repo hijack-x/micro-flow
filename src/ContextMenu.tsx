@@ -118,7 +118,7 @@ export function useCanvasContextMenu() {
 }
 
 /**
- * 右键菜单组件（内置添加节点、分享链接、导出图片、重置画布事件）
+ * 右键菜单组件（内置添加新的节点、分享链接、导出图片、重置画布事件）
  */
 export function ContextMenu({
   menu,
@@ -210,7 +210,7 @@ export function ContextMenu({
       style={{ top: menu.screenY, left: menu.screenX }}
     >
       <button className="rf-context-menu-item" onClick={handleAddNode}>
-        ➕ 添加节点
+        ➕ 添加新的节点
       </button>
       <button className="rf-context-menu-item" onClick={handleCopyShareUrl}>
         🔗 复制分享链接

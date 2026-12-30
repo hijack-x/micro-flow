@@ -61,7 +61,7 @@ Deploy the generated `dist/` folder to any static hosting platform (Nginx, Verce
 
 | Action | Gesture / Shortcut |
 | :--- | :--- |
-| **Add Node** | **Right-click** on blank canvas -> **"添加节点" (Add Node Here)** |
+| **Add Node** | **Right-click** on blank canvas -> **"添加新的节点" (Add Node Here)** |
 | **Edit Node** | **Left-click** a node -> Type multi-line text in the floating popover |
 | **Connect Nodes** | Drag from any of the 4 blue handles on a node to another node's handle |
 | **Reconnect Edge** | Hover near an edge's endpoint and drag it to a different handle |
