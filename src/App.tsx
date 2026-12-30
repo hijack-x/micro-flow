@@ -30,18 +30,12 @@ import { decodeFlowFromParam } from './shareCodec';
 import { HelpButton } from './HelpModal';
 import { config } from './config';
 
-const maxNodesLimit = config.maxNodesLimit;
-const storageKey = config.storageKey;
-const initialNodes: Node[] = config.initialNodes;
-const initialEdges: Edge[] = config.initialEdges;
-const repoUrl = config.repoUrl;
-
 const nodeTypes = { editable: EditableNode };
 const edgeTypes = { editable: EditableEdge };
 
 function loadLocalStorageFlow(): { nodes: Node[]; edges: Edge[] } {
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = localStorage.getItem(config.storageKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
@@ -51,7 +45,7 @@ function loadLocalStorageFlow(): { nodes: Node[]; edges: Edge[] } {
   } catch (err) {
     console.error('读取 localStorage 流程图失败:', err);
   }
-  return { nodes: initialNodes, edges: initialEdges };
+  return { nodes: config.initialNodes, edges: config.initialEdges };
 }
 
 function FlowCanvas() {
@@ -62,11 +56,6 @@ function FlowCanvas() {
 
   const { menu, closeMenu, onPaneContextMenu, touchHandlers } = useCanvasContextMenu();
   const [reconnectingEdge, setReconnectingEdge] = useState<Edge | null>(null);
-
-  const isTouchDevice = useMemo(
-    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
-    []
-  );
 
   // 初始化时检查 URL 查询参数 (?d=...)
   useEffect(() => {
@@ -131,7 +120,7 @@ function FlowCanvas() {
     };
 
     try {
-      localStorage.setItem(storageKey, JSON.stringify(serializedData));
+      localStorage.setItem(config.storageKey, JSON.stringify(serializedData));
     } catch (err) {
       console.error('保存流程图到 localStorage 失败:', err);
     }
@@ -227,8 +216,8 @@ function FlowCanvas() {
           onReconnect={onReconnect}
           onReconnectStart={onReconnectStart}
           onReconnectEnd={onReconnectEnd}
-          reconnectRadius={isTouchDevice ? 24 : 8}
-          connectionRadius={isTouchDevice ? 24 : 20}
+          reconnectRadius={config.reconnectRadius}
+          connectionRadius={config.connectionRadius}
           onPaneContextMenu={onPaneContextMenu}
           onPaneClick={closeMenu}
           connectionMode={ConnectionMode.Loose}
@@ -258,16 +247,16 @@ function FlowCanvas() {
         }}
       >
         <HelpButton />
-        <GithubBadge href={repoUrl} />
+        <GithubBadge href={config.repoUrl} />
       </div>
 
       <ContextMenu
         menu={menu}
         onClose={closeMenu}
-        storageKey={storageKey}
-        maxNodesLimit={maxNodesLimit}
-        initialNodes={initialNodes}
-        initialEdges={initialEdges}
+        storageKey={config.storageKey}
+        maxNodesLimit={config.maxNodesLimit}
+        initialNodes={config.initialNodes}
+        initialEdges={config.initialEdges}
       />
     </div>
   );
