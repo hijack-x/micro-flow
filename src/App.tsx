@@ -10,7 +10,6 @@ import {
   useNodesState,
   useEdgesState,
   useReactFlow,
-  MarkerType,
   ConnectionMode,
   type Node,
   type Edge,
@@ -29,45 +28,18 @@ import { ContextMenu, useCanvasContextMenu } from './ContextMenu';
 import { GithubBadge } from './GithubBadge';
 import { decodeFlowFromParam } from './shareCodec';
 import { HelpButton } from './HelpModal';
+import config from './config';
 
-const STORAGE_KEY = 'flow_data';
+const storageKey = config.storageKey;
+const initialNodes: Node[] = config.initialNodes;
+const initialEdges: Edge[] = config.initialEdges;
 
 const nodeTypes = { editable: EditableNode };
 const edgeTypes = { editable: EditableEdge };
 
-const initialNodes: Node[] = [
-  {
-    id: 'n1',
-    type: 'editable',
-    position: { x: 300, y: 120 },
-    data: { label: '节点1' },
-    zIndex: 1,
-  },
-  {
-    id: 'n2',
-    type: 'editable',
-    position: { x: 300, y: 280 },
-    data: { label: '节点2' },
-    zIndex: 2,
-  },
-];
-
-const initialEdges: Edge[] = [
-  {
-    id: 'e-n1-n2',
-    source: 'n1',
-    sourceHandle: 'bottom',
-    target: 'n2',
-    targetHandle: 'top',
-    type: 'editable',
-    data: { pathType: 'default', arrowType: 'arrowclosed' },
-    markerEnd: { type: MarkerType.ArrowClosed },
-  },
-];
-
 function loadLocalStorageFlow(): { nodes: Node[]; edges: Edge[] } {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
@@ -157,7 +129,7 @@ function FlowCanvas() {
     };
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializedData));
+      localStorage.setItem(storageKey, JSON.stringify(serializedData));
     } catch (err) {
       console.error('保存流程图到 localStorage 失败:', err);
     }
@@ -290,7 +262,7 @@ function FlowCanvas() {
       <ContextMenu
         menu={menu}
         onClose={closeMenu}
-        storageKey={STORAGE_KEY}
+        storageKey={storageKey}
         initialNodes={initialNodes}
         initialEdges={initialEdges}
       />
