@@ -12,8 +12,8 @@ export interface MenuPosition {
 export interface ContextMenuProps {
   menu: MenuPosition | null;
   onClose: () => void;
-  maxNodesLimit?: number;
-  storageKey?: string;
+  maxNodesLimit: number;
+  storageKey: string;
   initialNodes?: Node[];
   initialEdges?: Edge[];
 }
@@ -123,8 +123,8 @@ export function useCanvasContextMenu() {
 export function ContextMenu({
   menu,
   onClose,
-  maxNodesLimit = 200,
-  storageKey = 'flow_data',
+  maxNodesLimit,
+  storageKey,
   initialNodes = [],
   initialEdges = [],
 }: ContextMenuProps) {
