@@ -1,6 +1,6 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 
-const config = {
+export const config = {
   /** 应用名称 */
   appName: 'Micro Flow',
   /** GitHub 仓库地址 */
@@ -47,5 +47,3 @@ const config = {
     },
   ] as Edge[],
 } as const;
-
-export default config;

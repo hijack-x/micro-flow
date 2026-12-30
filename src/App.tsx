@@ -28,7 +28,7 @@ import { ContextMenu, useCanvasContextMenu } from './ContextMenu';
 import { GithubBadge } from './GithubBadge';
 import { decodeFlowFromParam } from './shareCodec';
 import { HelpButton } from './HelpModal';
-import config from './config';
+import { config } from './config';
 
 const storageKey = config.storageKey;
 const initialNodes: Node[] = config.initialNodes;
