@@ -23,7 +23,7 @@ import { EditableNode, EditableEdge, CustomConnectionLine , ReconnectingContext}
 import { encodeFlowToParam, decodeFlowFromParam } from './shareCodec';
 import { downloadFlowImage } from './exportImage';
 
-const STORAGE_KEY = 'react_flow_diagram_data_v2';
+const STORAGE_KEY = 'flow_data';
 const MAX_NODES_LIMIT = 200;
 
 const nodeTypes = { editable: EditableNode };
