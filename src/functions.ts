@@ -2,29 +2,28 @@ import React from 'react';
 import {
   Position,
   useOnSelectionChange,
-  useOptionsStore,
-  type OptionsStore,
+  useOptionsStore
 } from '@xyflow/react';
+
+type OptionsState = Parameters<Parameters<typeof useOptionsStore>[0]>[0];
 
 export function useIsSingleSelected(selected?: boolean) {
   const [totalSelected, setTotalSelected] = React.useState(0);
 
-  // 1. 订阅整体框选状态（Ctrl+A 或 Shift 框选时为 true）
   const isNodesSelectionActive = useOptionsStore(
-    (state: OptionsStore) => state.nodesSelectionActive
+    (state: OptionsState) => state.nodesSelectionActive
   );
 
   useOnSelectionChange({
     onChange: React.useCallback(({ nodes, edges }) => {
       const nextTotal = nodes.length + edges.length;
-      // 2. 只有总数真正变化时才更新状态，减少无效重渲染
       setTotalSelected((prev) => (prev === nextTotal ? prev : nextTotal));
     }, []),
   });
 
-  // 3. 增加 !isNodesSelectionActive 判断：处于整体框选态时绝对不弹出单选框
   return Boolean(selected) && !isNodesSelectionActive && totalSelected <= 1;
 }
+
 
 
 export function offsetPointByPosition(
