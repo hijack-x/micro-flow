@@ -19,11 +19,11 @@ import '@xyflow/react/dist/style.css';
 import './index.css';
 
 import {
-  EditableNode,
-  EditableEdge,
   CustomConnectionLine,
   ReconnectingContext,
 } from './CustomElements';
+import { EditableNode } from './EditableNode';
+import { EditableEdge } from './EditableEdge';
 import { ContextMenu, useCanvasContextMenu } from './ContextMenu';
 import { GithubBadge } from './GithubBadge';
 import { decodeFlowFromParam } from './shareCodec';
