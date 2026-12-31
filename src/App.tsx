@@ -33,9 +33,9 @@ import { config } from './config';
 const nodeTypes = { editable: EditableNode };
 const edgeTypes = { editable: EditableEdge };
 
-function loadLocalStorageFlow(): { nodes: Node[]; edges: Edge[] } {
+function loadLocalStorageFlow(itemKey:string): { nodes: Node[]; edges: Edge[] } {
   try {
-    const raw = localStorage.getItem(config.storageKey);
+    const raw = localStorage.getItem(itemKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
@@ -49,7 +49,7 @@ function loadLocalStorageFlow(): { nodes: Node[]; edges: Edge[] } {
 }
 
 function FlowCanvas() {
-  const localData = useMemo(() => loadLocalStorageFlow(), []);
+  const localData = useMemo(() => loadLocalStorageFlow(config.storageKey), []);
   const [nodes, setNodes, onNodesChange] = useNodesState(localData.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(localData.edges);
   const { fitView } = useReactFlow();
