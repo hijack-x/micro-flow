@@ -15,6 +15,9 @@ export const config = {
   /** 最大允许添加节点数量 */
   maxNodesLimit: 200,
 
+  /** 剪头长度 */
+  arrowLength: 6,
+
   /** 拉出连线靠近目标节点锚点时的自动磁吸半径 */
   connectionRadius: isTouchDevice ? 24 : 20,
 
