@@ -8,10 +8,10 @@ import {
 } from '@xyflow/react';
 import { useIsSingleSelected } from './functions';
 
-export function EditableNode({ id, data, selected }: NodeProps) {
+export function EditableNode({ id, data, selected, dragging }: NodeProps) {
   const { setNodes, deleteElements } = useReactFlow();
 
-  const isSingleSelected = useIsSingleSelected(selected);
+  const isVisible = useIsSingleSelected(selected && !dragging);
 
   const updateLabel = (newLabel: string) => {
     setNodes((nds) =>
@@ -42,7 +42,7 @@ export function EditableNode({ id, data, selected }: NodeProps) {
         textAlign: 'center',
       }}
     >
-      <NodeToolbar isVisible={isSingleSelected} position={Position.Top} offset={14}>
+      <NodeToolbar isVisible={isVisible} position={Position.Top} offset={14}>
         <div className="rf-floating-popover nodrag nopan">
           <div className="rf-popover-header">
             <span>编辑节点</span>
