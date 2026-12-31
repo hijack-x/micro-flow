@@ -14,6 +14,7 @@ import {
   type Node,
   type Edge,
   type Connection,
+  type ReactFlowProps
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './index.css';
@@ -201,9 +202,8 @@ function FlowCanvas() {
   );
 
   // 拖动结束时触发：取消被拖动节点的选中状态
-  const onNodeDragStop: OnNodeDrag = useCallback(
+  const onNodeDragStop: NonNullable<ReactFlowProps['onNodeDragStop']> = useCallback(
     (_event, draggedNode, draggedNodes) => {
-      // 收集所有本次被拖动的节点 ID（兼容单选拖动和框选多节点拖动）
       const draggedIds = new Set(draggedNodes.map((n) => n.id));
       draggedIds.add(draggedNode.id);
 
