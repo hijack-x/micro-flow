@@ -138,7 +138,8 @@ export function HelpButton() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <div>a) <strong>自动保存</strong>：所有编辑实时保存在本地浏览器中，刷新页面数据不丢失。</div>
                   <div>b) <strong>分享与导出</strong>：右键菜单，可复制分享链接或导出高清 PNG / 矢量 SVG图。</div>
-                  <div>c) <strong>批量操作</strong>：按住 Shift 键 + 鼠标拖动可框选多个目标，从而进行整体移动或删除。</div>
+                  <div>c) <strong>多选操作</strong>：按住 Shift 键 + 鼠标拖动可框选多个目标，从而进行整体移动或删除。</div>
+                  <div>d) <strong>全选操作</strong>：按住 Ctrl +A 键可以全选，从而进行全体移动或删除。</div>
                 </div>
               </div>
 
