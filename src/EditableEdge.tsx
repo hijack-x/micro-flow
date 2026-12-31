@@ -141,7 +141,7 @@ export function EditableEdge({
   const screenX = labelX * zoom + panX;
   const screenY = labelY * zoom + panY;
 
-  const isSingleSelected = useIsSingleSelected(selected);
+  const isVisible = useIsSingleSelected(selected);
 
   return (
     <>
@@ -201,7 +201,7 @@ export function EditableEdge({
         )}
       </EdgeLabelRenderer>
 
-      {isSingleSelected &&
+      {isVisible &&
         rfContainer &&
         createPortal(
           <div
