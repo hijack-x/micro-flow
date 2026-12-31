@@ -4,21 +4,9 @@ import {
   Position,
   NodeToolbar,
   useReactFlow,
-  useOnSelectionChange,
   type NodeProps,
 } from '@xyflow/react';
-
-function useIsSingleSelected(selected?: boolean) {
-  const [totalSelected, setTotalSelected] = React.useState(0);
-
-  useOnSelectionChange({
-    onChange: React.useCallback(({ nodes, edges }) => {
-      setTotalSelected(nodes.length + edges.length);
-    }, []),
-  });
-
-  return Boolean(selected) && totalSelected <= 1;
-}
+import { useIsSingleSelected } from './functions';
 
 export function EditableNode({ id, data, selected }: NodeProps) {
   const { setNodes, deleteElements } = useReactFlow();
