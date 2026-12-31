@@ -200,6 +200,22 @@ function FlowCanvas() {
     [setEdges]
   );
 
+  // 拖动结束时触发：取消被拖动节点的选中状态
+  const onNodeDragStop: OnNodeDrag = useCallback(
+    (_event, draggedNode, draggedNodes) => {
+      // 收集所有本次被拖动的节点 ID（兼容单选拖动和框选多节点拖动）
+      const draggedIds = new Set(draggedNodes.map((n) => n.id));
+      draggedIds.add(draggedNode.id);
+
+      setNodes((nds) =>
+        nds.map((node) =>
+          draggedIds.has(node.id) ? { ...node, selected: false } : node
+        )
+      );
+    },
+    [setNodes]
+  );
+
   return (
     <div
       style={{
@@ -220,6 +236,7 @@ function FlowCanvas() {
           connectionLineComponent={CustomConnectionLine}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+		  onNodeDragStop={onNodeDragStop}
           onConnect={onConnect}
           onReconnect={onReconnect}
           onReconnectStart={onReconnectStart}
