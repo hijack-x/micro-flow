@@ -30,6 +30,14 @@ import { decodeFlowFromParam } from './shareCodec';
 import { HelpButton } from './HelpModal';
 import { config } from './config';
 
+import { useSelectAll } from './useSelectAll';
+
+// 画布快捷键控制器（不渲染任何 DOM）
+function FlowShortcuts() {
+  useSelectAll();
+  return null;
+}
+
 const nodeTypes = { editable: EditableNode };
 const edgeTypes = { editable: EditableEdge };
 
@@ -230,6 +238,7 @@ function FlowCanvas() {
           <Background />
           <Controls />
           <MiniMap />
+          <FlowShortcuts />
         </ReactFlow>
       </ReconnectingContext.Provider>
 
