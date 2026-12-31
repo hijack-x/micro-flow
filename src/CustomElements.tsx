@@ -7,7 +7,8 @@ import {
   type Edge,
   type ConnectionLineComponentProps,
 } from '@xyflow/react';
-
+import { offsetPointByPosition } from './functions';
+import { config } from './config';
 
 
 // 公共辅助函数：根据节点内部 handleBounds，精确计算锚点外边缘中点坐标
@@ -46,32 +47,6 @@ function getHandleEdgePoint(
   }
 }
 
-
-// ================= 自定义节点 =================
-
-// 辅助函数：根据锚点方向，将线条端点向外退让 offset 像素，给箭头留出物理空间
-function offsetPointByPosition(
-  x: number,
-  y: number,
-  position: Position,
-  offset: number
-): [number, number] {
-  switch (position) {
-    case Position.Top:
-      return [x, y - offset];
-    case Position.Bottom:
-      return [x, y + offset];
-    case Position.Left:
-      return [x - offset, y];
-    case Position.Right:
-      return [x + offset, y];
-    default:
-      return [x, y];
-  }
-}
-
-// 统一的箭头物理尺寸（markerWidth=6, viewBox=10x10 且三角画满到 x=10 -> 实际长度精准等于 6px）
-const ARROW_LENGTH = 6;
 
 // 新增：用于安全传递当前正在重连的连线状态，避免内联组件导致 React Flow 重复挂载预览线
 export const ReconnectingContext = React.createContext<Edge | null>(null);
@@ -131,7 +106,7 @@ export function CustomConnectionLine({
     fromY
   );
   const [adjFromX, adjFromY] = showFromArrow
-    ? offsetPointByPosition(finalSourceX, finalSourceY, fromPosition, ARROW_LENGTH)
+    ? offsetPointByPosition(finalSourceX, finalSourceY, fromPosition, config.arrowLength)
     : [finalSourceX, finalSourceY];
 
   // 2. 计算目标端（to 端）的精确坐标与箭头退让
@@ -141,7 +116,7 @@ export function CustomConnectionLine({
 
   const [adjToX, adjToY] =
     showToArrow && effectiveToHandle
-      ? offsetPointByPosition(finalTargetX, finalTargetY, toPosition, ARROW_LENGTH)
+      ? offsetPointByPosition(finalTargetX, finalTargetY, toPosition, config.arrowLength)
       : [finalTargetX, finalTargetY];
 
   // 手指刚按下或停留在起始锚点极近范围内（< 6px）时隐藏预览线
@@ -198,8 +173,8 @@ export function CustomConnectionLine({
           viewBox="0 0 10 10"
           refX={effectiveToHandle ? '0' : '9'}
           refY="5"
-          markerWidth={ARROW_LENGTH}
-          markerHeight={ARROW_LENGTH}
+          markerWidth={config.arrowLength}
+          markerHeight={config.arrowLength}
           markerUnits="userSpaceOnUse"
           orient="auto"
         >
@@ -210,8 +185,8 @@ export function CustomConnectionLine({
           viewBox="0 0 10 10"
           refX="0"
           refY="5"
-          markerWidth={ARROW_LENGTH}
-          markerHeight={ARROW_LENGTH}
+          markerWidth={config.arrowLength}
+          markerHeight={config.arrowLength}
           markerUnits="userSpaceOnUse"
           orient="auto-start-reverse"
         >
