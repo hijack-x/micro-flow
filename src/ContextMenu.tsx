@@ -207,7 +207,12 @@ export function ContextMenu({
   return (
     <div
       className="rf-context-menu"
-      style={{ top: menu.screenY, left: menu.screenX }}
+      style={{ top: menu.screenY, left: menu.screenX, touchAction: 'none'}}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <button className="rf-context-menu-item" onClick={handleAddNode}>
         ➕ 添加新的节点
