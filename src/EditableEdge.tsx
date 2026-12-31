@@ -1,7 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Position,
   BaseEdge,
   EdgeLabelRenderer,
   getBezierPath,
@@ -9,44 +8,10 @@ import {
   getSmoothStepPath,
   useReactFlow,
   useViewport,
-  useOnSelectionChange,
   type EdgeProps,
 } from '@xyflow/react';
+import { useIsSingleSelected, offsetPointByPosition } from './functions';
 import { config } from './config';
-
-function useIsSingleSelected(selected?: boolean) {
-  const [totalSelected, setTotalSelected] = React.useState(0);
-
-  useOnSelectionChange({
-    onChange: React.useCallback(({ nodes, edges }) => {
-      setTotalSelected(nodes.length + edges.length);
-    }, []),
-  });
-
-  return Boolean(selected) && totalSelected <= 1;
-}
-
-function offsetPointByPosition(
-  x: number,
-  y: number,
-  position: Position,
-  offset: number
-): [number, number] {
-  switch (position) {
-    case Position.Top:
-      return [x, y - offset];
-    case Position.Bottom:
-      return [x, y + offset];
-    case Position.Left:
-      return [x - offset, y];
-    case Position.Right:
-      return [x + offset, y];
-    default:
-      return [x, y];
-  }
-}
-
-const ARROW_LENGTH = 6;
 
 export function EditableEdge({
   id,
@@ -91,11 +56,11 @@ export function EditableEdge({
   const hasEndArrow = currentArrow === 'arrowclosed' || currentArrow === 'both';
 
   const [adjSourceX, adjSourceY] = hasStartArrow
-    ? offsetPointByPosition(sourceX, sourceY, sourcePosition, ARROW_LENGTH)
+    ? offsetPointByPosition(sourceX, sourceY, sourcePosition, config.arrowLength)
     : [sourceX, sourceY];
 
   const [adjTargetX, adjTargetY] = hasEndArrow
-    ? offsetPointByPosition(targetX, targetY, targetPosition, ARROW_LENGTH)
+    ? offsetPointByPosition(targetX, targetY, targetPosition, config.arrowLength)
     : [targetX, targetY];
 
   let edgePath = '';
@@ -186,8 +151,8 @@ export function EditableEdge({
           viewBox="0 0 10 10"
           refX="0"
           refY="5"
-          markerWidth={ARROW_LENGTH}
-          markerHeight={ARROW_LENGTH}
+          markerWidth={config.arrowLength}
+          markerHeight={config.arrowLength}
           markerUnits="userSpaceOnUse"
           orient="auto"
         >
@@ -198,8 +163,8 @@ export function EditableEdge({
           viewBox="0 0 10 10"
           refX="0"
           refY="5"
-          markerWidth={ARROW_LENGTH}
-          markerHeight={ARROW_LENGTH}
+          markerWidth={config.arrowLength}
+          markerHeight={config.arrowLength}
           markerUnits="userSpaceOnUse"
           orient="auto-start-reverse"
         >
