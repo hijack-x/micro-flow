@@ -207,7 +207,7 @@ export function ContextMenu({
   return (
     <div
       className="rf-context-menu nodrag nopan nowheel"
-      style={{ top: menu.screenY, left: menu.screenX, touchAction: 'pan-y'}}
+      style={{ top: menu.screenY, left: menu.screenX, touchAction: 'none'}}
       onTouchStart={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
