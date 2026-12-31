@@ -6,7 +6,6 @@ import {
 } from '@xyflow/react';
 
 export function useSelectAll() {
-  // 1. 直接从 useReactFlow() 中解构出 getNodesBounds，删去顶层 import
   const { setNodes, setEdges, getNodes, getNodesBounds } = useReactFlow();
   const store = useReactFlowStoreApi();
   const isSelectAllPressed = useKeyPress(['Control+a', 'Meta+a']);
@@ -25,6 +24,24 @@ export function useSelectAll() {
     const allNodes = getNodes();
     const selectableNodes = allNodes.filter((n) => n.selectable !== false);
 
+    if (selectableNodes.length > 0) {
+      const bounds = getNodesBounds(selectableNodes);
+
+      // 1. 先激活整体多选状态，提前拦截单选编辑框的弹出
+      store.selectionStore.setState({
+        userSelectionRect: {
+          ...bounds,
+          startX: bounds.x,
+          startY: bounds.y,
+        },
+      });
+
+      store.optionsStore.setState({
+        nodesSelectionActive: true,
+      });
+    }
+
+    // 2. 再批量更新节点和连线的 selected 状态
     setNodes((nodes) =>
       nodes.map((node) =>
         node.selectable === false || node.selected
@@ -42,21 +59,6 @@ export function useSelectAll() {
     );
 
     if (selectableNodes.length > 0) {
-      // 2. 调用实例上的 getNodesBounds，内部会自动关联 nodeLookup
-      const bounds = getNodesBounds(selectableNodes);
-
-      store.selectionStore.setState({
-        userSelectionRect: {
-          ...bounds,
-          startX: bounds.x,
-          startY: bounds.y,
-        },
-      });
-
-      store.optionsStore.setState({
-        nodesSelectionActive: true,
-      });
-
       requestAnimationFrame(() => {
         const selectionEl = document.querySelector(
           '.react-flow__nodesselection-rect'
@@ -70,4 +72,3 @@ export function useSelectAll() {
     }
   }, [isSelectAllPressed, setNodes, setEdges, getNodes, getNodesBounds, store]);
 }
-
