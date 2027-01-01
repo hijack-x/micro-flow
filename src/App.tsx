@@ -22,7 +22,7 @@ import './index.css';
 import {
   CustomConnectionLine,
   ReconnectingContext,
-} from './CustomElements';
+} from './CustomConnectionLine';
 import { EditableNode } from './EditableNode';
 import { EditableEdge } from './EditableEdge';
 import { ContextMenu, useCanvasContextMenu } from './ContextMenu';
